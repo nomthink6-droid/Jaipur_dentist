@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Bro's Gym</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#070707;color:white;overflow-x:hidden}
+nav{position:fixed;top:0;width:100%;display:flex;justify-content:space-between;padding:20px 40px;background:rgba(0,0,0,.6);backdrop-filter:blur(10px);z-index:999}
+nav a{color:white;text-decoration:none;margin:0 10px;cursor:pointer}
+nav a:hover{color:#c44cff}
+.hero{height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#111,#2a1033)}
+.hero h1{font-size:5rem;animation:float 3s ease-in-out infinite}
+.hero p{margin:20px auto;max-width:700px}
+.btn{padding:15px 30px;border:none;border-radius:30px;background:#c44cff;color:white;cursor:pointer;transition:all 0.3s}
+.btn:hover{background:#a030d0;transform:scale(1.05)}
+.btn:active{transform:scale(0.95)}
+.btn:disabled{background:#555;cursor:not-allowed;transform:none}
+@keyframes float{50%{transform:translateY(-15px)}}
+
+.gym-logo{width:220px;height:220px;margin:30px auto;animation:float 3s ease-in-out infinite, pulse-glow 2s ease-in-out infinite}
+@keyframes pulse-glow{0%,100%{filter:drop-shadow(0 0 20px rgba(196,76,255,0.5))}50%{filter:drop-shadow(0 0 40px rgba(196,76,255,0.9))}}
+
+section{padding:90px 8%}
+.fade{opacity:0;transform:translateY(40px);transition:1s}
+.fade.show{opacity:1;transform:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card{background:#171717;border-radius:20px;overflow:hidden;cursor:pointer;transition:transform 0.3s}
+.card:hover{transform:translateY(-10px)}
+.card img{width:100%;height:180px;object-fit:cover}
+.card h3,.card p{padding:10px}
+.story{line-height:1.8;font-size:1.05rem}
+.packages{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.package{background:#181818;padding:25px;border-radius:20px;text-align:center;cursor:pointer;transition:all 0.3s;border:2px solid transparent}
+.package:hover{border-color:#c44cff;transform:translateY(-5px)}
+.package.selected{border-color:#c44cff;background:#2a1033}
+form{display:flex;flex-direction:column;gap:12px;max-width:600px;margin:auto}
+input,select,textarea{padding:12px;border-radius:10px;border:none;outline:none;color:#333}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 10px rgba(196,76,255,0.5)}
+footer{text-align:center;padding:30px;background:#111}
+
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);display:none;justify-content:center;align-items:center;z-index:10000;backdrop-filter:blur(5px)}
+.modal-overlay.active{display:flex}
+.modal{background:#181818;padding:40px;border-radius:20px;max-width:500px;width:90%;text-align:center;position:relative;animation:modalIn 0.3s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(0.8)}to{opacity:1;transform:scale(1)}}
+.modal h2{color:#c44cff;margin-bottom:20px}
+.modal p{margin:15px 0;line-height:1.6}
+.modal-close{position:absolute;top:15px;right:20px;font-size:24px;cursor:pointer;color:#888;transition:color 0.3s}
+.modal-close:hover{color:#c44cff}
+
+.admin-btn{position:fixed;bottom:20px;right:20px;background:#222;padding:10px 20px;border-radius:30px;cursor:pointer;font-size:12px;opacity:0.6;transition:opacity 0.3s;z-index:9999;border:1px solid #444}
+.admin-btn:hover{opacity:1}
+.admin-panel{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#0a0a0a;z-index:10001;padding:40px;overflow-y:auto}
+.admin-panel.active{display:block}
+.admin-panel h2{color:#c44cff;margin-bottom:30px;text-align:center}
+.admin-panel .back-btn{background:#333;padding:10px 20px;border-radius:10px;cursor:pointer;margin-bottom:20px;display:inline-block}
+.admin-panel .back-btn:hover{background:#444}
+.admin-section{background:#181818;padding:30px;border-radius:20px;margin-bottom:30px;max-width:900px;margin-left:auto;margin-right:auto}
+.admin-section h3{margin-bottom:20px;color:#fff}
+.admin-section table{width:100%;border-collapse:collapse;margin-top:15px;font-size:0.9rem}
+.admin-section th,.admin-section td{padding:10px;text-align:left;border-bottom:1px solid #333}
+.admin-section th{color:#c44cff}
+.admin-section tr:hover{background:#222}
+.admin-form{max-width:500px;margin:0 auto 30px}
+.admin-form input,.admin-form select{margin-bottom:15px;width:100%}
+.status-badge{padding:5px 12px;border-radius:15px;font-size:12px}
+.status-pending{background:#ff9800;color:#000}
+.status-approved{background:#4caf50;color:#fff}
+.status-rejected{background:#f44336;color:#fff}
+
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:#c44cff;color:white;padding:15px 30px;border-radius:30px;z-index:10002;transition:transform 0.3s,opacity 0.3s;opacity:0}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+.scroll-top{position:fixed;bottom:20px;left:20px;background:#c44cff;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity 0.3s;z-index:9999}
+.scroll-top.visible{opacity:1}
+.scroll-top:hover{background:#a030d0}
+
+.loading{position:fixed;top:0;left:0;width:100%;height:100%;background:#070707;display:flex;justify-content:center;align-items:center;z-index:100000;transition:opacity 0.5s}
+.loading.hidden{opacity:0;pointer-events:none}
+.spinner{width:50px;height:50px;border:4px solid #333;border-top-color:#c44cff;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{100%{transform:rotate(360deg)}}
+
+.db-status{position:fixed;top:80px;right:20px;padding:8px 16px;border-radius:20px;font-size:12px;z-index:9998;transition:all 0.3s}
+.db-status.connected{background:#4caf50;color:#fff}
+.db-status.disconnected{background:#f44336;color:#fff}
+.db-status.connecting{background:#ff9800;color:#000}
+
+.setup-panel{background:#1a1a2e;padding:40px;border-radius:20px;max-width:600px;margin:100px auto;text-align:center}
+.setup-panel h2{color:#c44cff;margin-bottom:20px}
+.setup-panel input{width:100%;margin:10px 0;padding:12px;border-radius:10px;border:none;color:#333}
+.setup-panel p{color:#888;margin:15px 0;font-size:0.9rem}
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div class="loading" id="loadingScreen">
+  <div style="text-align:center">
+    <div class="spinner" style="margin:0 auto 20px"></div>
+    <p style="color:#888;font-size:0.9rem">Loading My Bro's Gym...</p>
+  </div>
+</div>
+
+<!-- DB Status Indicator -->
+<div class="db-status connecting" id="dbStatus">Checking connection...</div>
+
+<nav>
+<div><b>MY BRO'S GYM</b></div>
+<div>
+<a onclick="scrollToSection('home')">Home</a>
+<a onclick="scrollToSection('services')">Services</a>
+<a onclick="scrollToSection('story')">Our Story</a>
+<a onclick="scrollToSection('booking')">Booking</a>
+<a onclick="openAdminPanel()">Admin</a>
+</div>
+</nav>
+
+<section class="hero" id="home">
+<div>
+<svg class="gym-logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <path d="M100 10 L180 55 L180 145 L100 190 L20 145 L20 55 Z" fill="url(#logoGrad)" stroke="#c44cff" stroke-width="3"/>
+  <circle cx="100" cy="100" r="55" fill="none" stroke="#fff" stroke-width="2" opacity="0.3"/>
+  <g transform="translate(100,100)" fill="#fff">
+    <rect x="-55" y="-12" width="25" height="24" rx="3" fill="#c44cff"/>
+    <rect x="-55" y="-8" width="25" height="16" rx="2" fill="#a030d0"/>
+    <rect x="30" y="-12" width="25" height="24" rx="3" fill="#c44cff"/>
+    <rect x="30" y="-8" width="25" height="16" rx="2" fill="#a030d0"/>
+    <rect x="-35" y="-4" width="70" height="8" rx="2" fill="#fff"/>
+    <circle cx="0" cy="0" r="6" fill="#c44cff"/>
+  </g>
+  <path id="textArc" d="M 30,100 A 70,70 0 0,1 170,100" fill="none"/>
+  <text fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">
+    <textPath href="#textArc" startOffset="50%">MY BRO'S GYM</textPath>
+  </text>
+  <defs>
+    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2a1033"/>
+      <stop offset="100%" style="stop-color:#111"/>
+    </linearGradient>
+  </defs>
+</svg>
+<h1>MY BRO'S GYM</h1>
+<p>Transform your body with premium training, professional coaching, modern equipment, and a motivating environment.</p>
+<button class="btn" onclick="scrollToSection('booking')">Book Membership</button>
+</div>
+</section>
+
+<section id="services" class="fade">
+<h2>Services</h2><br>
+<div class="cards">
+<div class="card" onclick="showServiceDetails('strength')">
+  <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800" alt="Strength Training">
+  <h3>Strength Training</h3>
+  <p>Build muscle and increase strength.</p>
+  <button class="btn" style="margin:10px;width:calc(100% - 20px)" onclick="event.stopPropagation();showServiceDetails('strength')">Learn More</button>
+</div>
+<div class="card" onclick="showServiceDetails('cardio')">
+  <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800" alt="Cardio Zone">
+  <h3>Cardio Zone</h3>
+  <p>Improve endurance and fitness.</p>
+  <button class="btn" style="margin:10px;width:calc(100% - 20px)" onclick="event.stopPropagation();showServiceDetails('cardio')">Learn More</button>
+</div>
+<div class="card" onclick="showServiceDetails('personal')">
+  <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=800" alt="Personal Training">
+  <h3>Personal Training</h3>
+  <p>One-on-one coaching sessions.</p>
+  <button class="btn" style="margin:10px;width:calc(100% - 20px)" onclick="event.stopPropagation();showServiceDetails('personal')">Learn More</button>
+</div>
+</div>
+</section>
+
+<section id="story" class="fade">
+<h2>Our Story</h2><br>
+<p class="story">
+My Bro's Gym was created with a simple vision: to provide a motivating space where people of all fitness levels can become stronger, healthier, and more confident. What started as a small idea between fitness enthusiasts quickly grew into a modern training facility focused on results and community. Our mission is not only to help members achieve their physical goals but also to create an environment where discipline, consistency, and personal growth are encouraged every day.
+<br><br>
+From the beginning, we believed that fitness should be accessible, enjoyable, and guided by experienced professionals. That is why we invested in high-quality equipment, knowledgeable trainers, and training programs designed for beginners and advanced athletes alike. Over time, hundreds of members have trusted us to support their journeys, whether their goal is weight loss, muscle gain, athletic performance, or overall health improvement.
+<br><br>
+At My Bro's Gym, every member is treated as part of the family. We understand that every transformation begins with a single step, and our team is dedicated to helping people stay motivated throughout the process. We regularly update our training methods, introduce new programs, and maintain a welcoming atmosphere that keeps members inspired.
+<br><br>
+Today, My Bro's Gym continues to grow while staying true to its original purpose: helping people become the strongest version of themselves. We are proud of the community we have built and excited about the future. Whether you are starting your fitness journey or looking to reach the next level, My Bro's Gym is ready to help you succeed and achieve lasting results.
+</p>
+<div style="text-align:center;margin-top:30px">
+  <button class="btn" onclick="scrollToSection('booking')">Join Our Family</button>
+</div>
+</section>
+
+<section id="booking" class="fade">
+<h2>Choose Your Package</h2><br>
+<div class="packages">
+<div class="package" onclick="selectPackage('Basic', 999, this)">
+  <h3>Basic</h3>
+  <p style="font-size:2rem;color:#c44cff;font-weight:bold">₹999<span style="font-size:1rem;color:#888">/month</span></p>
+  <ul style="list-style:none;margin:15px 0;text-align:left;color:#aaa">
+    <li>✓ Gym Access (6AM - 10PM)</li>
+    <li>✓ Basic Equipment</li>
+    <li>✓ Locker Room</li>
+    <li>✗ Personal Trainer</li>
+    <li>✗ Nutrition Plan</li>
+  </ul>
+  <button class="btn" style="margin-top:10px" onclick="event.stopPropagation();selectPackage('Basic', 999, this.parentElement)">Select Basic</button>
+</div>
+<div class="package" onclick="selectPackage('Pro', 1999, this)">
+  <h3>Pro</h3>
+  <p style="font-size:2rem;color:#c44cff;font-weight:bold">₹1999<span style="font-size:1rem;color:#888">/month</span></p>
+  <ul style="list-style:none;margin:15px 0;text-align:left;color:#aaa">
+    <li>✓ 24/7 Gym Access</li>
+    <li>✓ All Equipment</li>
+    <li>✓ Locker Room + Sauna</li>
+    <li>✓ 2 PT Sessions/Month</li>
+    <li>✗ Nutrition Plan</li>
+  </ul>
+  <button class="btn" style="margin-top:10px" onclick="event.stopPropagation();selectPackage('Pro', 1999, this.parentElement)">Select Pro</button>
+</div>
+<div class="package" onclick="selectPackage('Elite', 2999, this)">
+  <h3>Elite</h3>
+  <p style="font-size:2rem;color:#c44cff;font-weight:bold">₹2999<span style="font-size:1rem;color:#888">/month</span></p>
+  <ul style="list-style:none;margin:15px 0;text-align:left;color:#aaa">
+    <li>✓ 24/7 Gym Access</li>
+    <li>✓ Premium Equipment</li>
+    <li>✓ All Amenities</li>
+    <li>✓ Unlimited PT Sessions</li>
+    <li>✓ Custom Nutrition Plan</li>
+  </ul>
+  <button class="btn" style="margin-top:10px" onclick="event.stopPropagation();selectPackage('Elite', 2999, this.parentElement)">Select Elite</button>
+</div>
+</div>
+
+<br><br>
+<form id="bookingForm" onsubmit="handleBooking(event)">
+  <input type="text" id="bookName" name="Name" placeholder="Full Name" required>
+  <input type="email" id="bookEmail" name="Email" placeholder="Email" required>
+  <input type="tel" id="bookPhone" name="Phone" placeholder="Phone Number" required>
+  <select id="bookPackage" name="Package" required>
+    <option value="">Select a Package</option>
+    <option value="Basic">Basic - ₹999/month</option>
+    <option value="Pro">Pro - ₹1999/month</option>
+    <option value="Elite">Elite - ₹2999/month</option>
+  </select>
+  <input type="date" id="bookDate" name="StartDate" required>
+  <textarea id="bookNotes" name="Notes" placeholder="Any special requirements or notes..." rows="3" style="padding:12px;border-radius:10px;border:none;resize:vertical;color:#333"></textarea>
+  <button type="submit" class="btn" id="submitBtn">Submit Membership Request</button>
+</form>
+
+<p style="text-align:center;margin-top:15px;color:#888;font-size:0.9rem">Your request will be saved to our database and reviewed by our team.</p>
+</section>
+
+<footer>
+  <p>© 2026 My Bro's Gym</p>
+  <p style="margin-top:10px">
+    <a href="#" onclick="showContactModal();return false;" style="color:#c44cff;text-decoration:none">Contact Us</a> | 
+    <a href="#" onclick="showPrivacyModal();return false;" style="color:#c44cff;text-decoration:none">Privacy Policy</a> | 
+    <a href="#" onclick="showTermsModal();return false;" style="color:#c44cff;text-decoration:none">Terms of Service</a>
+  </p>
+</footer>
+
+<div class="scroll-top" id="scrollTop" onclick="scrollToSection('home')">↑</div>
+<div class="toast" id="toast"></div>
+
+<!-- Service Details Modal -->
+<div class="modal-overlay" id="serviceModal">
+  <div class="modal">
+    <span class="modal-close" onclick="closeModal('serviceModal')">&times;</span>
+    <h2 id="serviceTitle">Service Details</h2>
+    <div id="serviceContent"></div>
+    <button class="btn" style="margin-top:20px" onclick="closeModal('serviceModal');scrollToSection('booking')">Book Now</button>
+  </div>
+</div>
+
+<!-- Contact Modal -->
+<div class="modal-overlay" id="contactModal">
+  <div class="modal">
+    <span class="modal-close" onclick="closeModal('contactModal')">&times;</span>
+    <h2>Contact Us</h2>
+    <p><strong>📍 Address:</strong> 123 Fitness Street, Gym City, India</p>
+    <p><strong>📞 Phone:</strong> +91 98765 43210</p>
+    <p><strong>📧 Email:</strong> info@mybrosgym.com</p>
+    <p><strong>🕐 Hours:</strong> Mon-Sat: 6AM - 10PM | Sun: 8AM - 6PM</p>
+    <button class="btn" style="margin-top:15px" onclick="closeModal('contactModal')">Close</button>
+  </div>
+</div>
+
+<!-- Privacy Modal -->
+<div class="modal-overlay" id="privacyModal">
+  <div class="modal" style="max-width:600px">
+    <span class="modal-close" onclick="closeModal('privacyModal')">&times;</span>
+    <h2>Privacy Policy</h2>
+    <p style="text-align:left;font-size:0.9rem;color:#aaa">At My Bro's Gym, we value your privacy. All personal information collected during membership registration is used solely for gym operations and communication purposes. We do not share your data with third parties. Your payment information is processed securely. You may request data deletion at any time by contacting us.</p>
+    <button class="btn" style="margin-top:15px" onclick="closeModal('privacyModal')">I Understand</button>
+  </div>
+</div>
+
+<!-- Terms Modal -->
+<div class="modal-overlay" id="termsModal">
+  <div class="modal" style="max-width:600px">
+    <span class="modal-close" onclick="closeModal('termsModal')">&times;</span>
+    <h2>Terms of Service</h2>
+    <p style="text-align:left;font-size:0.9rem;color:#aaa">By using My Bro's Gym services, you agree to follow gym rules and regulations. Memberships are non-refundable but may be frozen for up to 30 days with prior notice. Members must be 18+ or have parental consent. The gym is not liable for personal injuries resulting from improper equipment use. We reserve the right to terminate memberships for violations of gym policies.</p>
+    <button class="btn" style="margin-top:15px" onclick="closeModal('termsModal')">I Agree</button>
+  </div>
+</div>
+
+<!-- Booking Success Modal -->
+<div class="modal-overlay" id="bookingModal">
+  <div class="modal">
+    <span class="modal-close" onclick="closeModal('bookingModal')">&times;</span>
+    <h2>✅ Booking Submitted!</h2>
+    <p>Thank you for choosing My Bro's Gym!</p>
+    <p id="bookingSummary" style="color:#aaa;font-size:0.9rem"></p>
+    <p style="margin-top:15px">Our team will contact you within 24 hours to confirm your membership.</p>
+    <button class="btn" style="margin-top:20px" onclick="closeModal('bookingModal')">Awesome!</button>
+  </div>
+</div>
+
+<!-- Admin Panel -->
+<div class="admin-panel" id="adminPanel">
+  <div class="back-btn" onclick="closeAdminPanel()">← Back to Website</div>
+  <h2>🔐 Admin Panel - My Bro's Gym</h2>
+
+  <!-- Setup Panel (shown when Supabase not configured) -->
+  <div class="setup-panel" id="setupPanel">
+    <h2>⚙️ Supabase Setup Required</h2>
+    <p>To connect this website to a real database, you need to create a free Supabase account and enter your credentials below.</p>
+    <p><strong>Step 1:</strong> Go to <a href="https://supabase.com" target="_blank" style="color:#c44cff">supabase.com</a> and sign up for free</p>
+    <p><strong>Step 2:</strong> Create a new project</p>
+    <p><strong>Step 3:</strong> Go to Project Settings → API, copy your URL and anon key</p>
+    <p><strong>Step 4:</strong> Run the SQL setup script in the SQL Editor (see below)</p>
+    <p><strong>Step 5:</strong> Paste your credentials here:</p>
+    <input type="text" id="setupUrl" placeholder="Supabase Project URL (e.g., https://xxxx.supabase.co)">
+    <input type="text" id="setupKey" placeholder="Supabase Anon Key (starts with eyJ...)" style="font-size:0.8rem">
+    <button class="btn" onclick="saveSupabaseConfig()" style="width:100%;margin-top:10px">Connect to Database</button>
+    <p style="margin-top:20px;color:#aaa">Or use demo mode (data stored in browser only):</p>
+    <button class="btn" onclick="useDemoMode()" style="width:100%;background:#555">Use Demo Mode (No Database)</button>
+  </div>
+
+  <!-- Admin Login -->
+  <div class="admin-section" id="adminLogin" style="display:none">
+    <h3>Admin Login</h3>
+    <div class="admin-form">
+      <input type="text" id="adminUser" placeholder="Admin Username" required>
+      <input type="password" id="adminPass" placeholder="Admin Password" required>
+      <button cl
